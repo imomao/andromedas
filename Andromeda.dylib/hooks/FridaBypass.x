@@ -9,9 +9,9 @@
 // getenv — Bypass détection DYLD_INSERT_LIBRARIES
 // ============================================================================
 
-static char* (*orig_getenv)(const char*) = NULL;
+static char* (*orig_getenv)(const char*) __attribute__((unused)) = NULL;
 
-static char* hooked_getenv(const char* name) {
+static __attribute__((unused)) char* hooked_getenv(const char* name) {
     if(!isCallerTweak() && name) {
         // Apps vérifient DYLD_INSERT_LIBRARIES pour détecter Frida
         if(strstr(name, "DYLD_INSERT_LIBRARIES")
@@ -58,9 +58,9 @@ static int hooked_unsetenv(const char* name) {
 // dlopen — Bloquer chargement de libraries de détection
 // ============================================================================
 
-static int (*orig_dlopen)(const char*, int) = NULL;
+static int (*orig_dlopen)(const char*, int) __attribute__((unused)) = NULL;
 
-static int hooked_dlopen(const char* path, int mode) {
+static __attribute__((unused)) int hooked_dlopen(const char* path, int mode) {
     if(!isCallerTweak() && path) {
         if(strstr(path, "FridaGadget")
         || strstr(path, "frida-agent")
@@ -81,9 +81,9 @@ static int hooked_dlopen(const char* path, int mode) {
 // dlsym — Bloquer résolution de symboles de détection
 // ============================================================================
 
-static void* (*orig_dlsym)(void*, const char*) = NULL;
+static void* (*orig_dlsym)(void*, const char*) __attribute__((unused)) = NULL;
 
-static void* hooked_dlsym(void* handle, const char* symbol) {
+static __attribute__((unused)) void* hooked_dlsym(void* handle, const char* symbol) {
     if(!isCallerTweak() && symbol) {
         // Bloquer symboles liés à Frida/détection
         if(strstr(symbol, "frida")
@@ -104,9 +104,9 @@ static void* hooked_dlsym(void* handle, const char* symbol) {
 // dladdr — Masquer l'adresse des symboles hooked
 // ============================================================================
 
-static int (*orig_dladdr)(const void*, Dl_info*) = NULL;
+static int (*orig_dladdr)(const void*, Dl_info*) __attribute__((unused)) = NULL;
 
-static int hooked_dladdr(const void* addr, Dl_info* info) {
+static __attribute__((unused)) int hooked_dladdr(const void* addr, Dl_info* info) {
     int result = orig_dladdr(addr, info);
     if(result && !isCallerTweak() && info) {
         // Si le symbole pointe vers une zone hookée, rediriger
@@ -133,9 +133,9 @@ static char* hooked_dlerror(void) {
 // objc_getClass — Détecter Shadow et autres bypass tweaks
 // ============================================================================
 
-static Class (*orig_objc_getClass)(const char*) = NULL;
+static Class (*orig_objc_getClass)(const char*) __attribute__((unused)) = NULL;
 
-static Class hooked_objc_getClass(const char* name) {
+static __attribute__((unused)) Class hooked_objc_getClass(const char* name) {
     if(!isCallerTweak() && name) {
         // Bloquer la résolution de classes de bypass tweaks
         if(strstr(name, "ShadowRuleset")

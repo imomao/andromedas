@@ -246,10 +246,10 @@ static BOOL hooked_UI_canOpenURL(id self, SEL _cmd, NSURL* url) {
 // VECTOR 6: dlopen/dlsym hooks
 // ============================================================================
 
-static int (*orig_dlopen)(const char*, int) = NULL;
-static void* (*orig_dlsym)(void*, const char*) = NULL;
+static int (*orig_dlopen)(const char*, int) __attribute__((unused)) = NULL;
+static void* (*orig_dlsym)(void*, const char*) __attribute__((unused)) = NULL;
 
-static int hooked_dlopen(const char* path, int mode) {
+static __attribute__((unused)) int hooked_dlopen(const char* path, int mode) {
     if(!isCallerTweak() && path) {
         if(strstr(path, "Substrate")
         || strstr(path, "substitute")
@@ -287,7 +287,7 @@ static int hooked_dlopen(const char* path, int mode) {
     return orig_dlopen(path, mode);
 }
 
-static void* hooked_dlsym(void* handle, const char* symbol) {
+static __attribute__((unused)) void* hooked_dlsym(void* handle, const char* symbol) {
     if(!isCallerTweak() && symbol) {
         if(strstr(symbol, "Substrate")
         || strstr(symbol, "substitute")
@@ -307,14 +307,14 @@ static void* hooked_dlsym(void* handle, const char* symbol) {
 // VECTOR 4: fork/vfork bypass
 // ============================================================================
 
-static pid_t (*orig_fork)(void) = NULL;
-static pid_t (*orig_vfork)(void) = NULL;
+static pid_t (*orig_fork)(void) __attribute__((unused)) = NULL;
+static pid_t (*orig_vfork)(void) __attribute__((unused)) = NULL;
 
-static pid_t hooked_fork(void) {
+static __attribute__((unused)) pid_t hooked_fork(void) {
     return orig_fork();
 }
 
-static pid_t hooked_vfork(void) {
+static __attribute__((unused)) pid_t hooked_vfork(void) {
     return orig_vfork();
 }
 
@@ -322,9 +322,9 @@ static pid_t hooked_vfork(void) {
 // VECTOR 5: sysctl process hiding
 // ============================================================================
 
-static int (*orig_sysctl)(int*, u_int, void*, size_t*, void*, size_t) = NULL;
+static int (*orig_sysctl)(int*, u_int, void*, size_t*, void*, size_t) __attribute__((unused)) = NULL;
 
-static int hooked_sysctl(int* name, u_int namelen, void* oldp, size_t* oldlenp, void* newp, size_t newlen) {
+static __attribute__((unused)) int hooked_sysctl(int* name, u_int namelen, void* oldp, size_t* oldlenp, void* newp, size_t newlen) {
     int result = orig_sysctl(name, namelen, oldp, oldlenp, newp, newlen);
 
     if(!isCallerTweak() && result == 0 && namelen >= 2
@@ -340,9 +340,9 @@ static int hooked_sysctl(int* name, u_int namelen, void* oldp, size_t* oldlenp, 
 // VECTOR 7: getenv hook for DYLD_INSERT_LIBRARIES (Frida detection)
 // ============================================================================
 
-static char* (*orig_getenv)(const char*) = NULL;
+static char* (*orig_getenv)(const char*) __attribute__((unused)) = NULL;
 
-static char* hooked_getenv(const char* name) {
+static __attribute__((unused)) char* hooked_getenv(const char* name) {
     if(!isCallerTweak() && name) {
         if(strstr(name, "DYLD_INSERT_LIBRARIES")
         || strstr(name, "DYLD_")
