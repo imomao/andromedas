@@ -219,8 +219,16 @@ void andromeda_hook_DynamicHooker(void) {
         @"SystemSecurity"
     ];
 
-    // Scanner et hooker
-    scanAndHookDetectionClasses();
+    // Run the class scan after launch. Calling objc_copyClassList during the
+    // dylib constructor realizes Swift classes before the Swift runtime is
+    // ready, and that crashes the app (Tinder).
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        @try {
+            scanAndHookDetectionClasses();
+        } @catch(NSException *e) {
+            NSLog(@"[Andromeda] DynamicHooker err: %@", e);
+        }
+    });
 
     NSLog(@"[Andromeda] DynamicHooker: Installation complete");
 }
