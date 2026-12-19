@@ -1,0 +1,11 @@
+{
+  CFBundleDevelopmentRegion = English;
+  CFBundleDisplayName = Andromeda;
+  CFBundleExecutable = AndromedaSettings;
+  CFBundleIdentifier = "com.andromeda.bypass.settings";
+  CFBundleInfoDictionaryVersion = "6.0";
+  CFBundlePackageType = BNDL;
+  CFBundleShortVersionString = "4.1.9";
+  CFBundleVersion = "4.1.9";
+  NSPrincipalClass = AndromedaRootListController;
+}

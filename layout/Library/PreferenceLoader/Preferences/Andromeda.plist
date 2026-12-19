@@ -1,0 +1,10 @@
+{
+  entry = {
+    bundle = "AndromedaSettings";
+    cell = PSLinkCell;
+    detail = "AndromedaRootListController";
+    icon = "/var/jb/Library/PreferenceBundles/AndromedaSettings.bundle/icon.png";
+    isController = true;
+    label = "Andromeda";
+  };
+}
