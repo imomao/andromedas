@@ -55,13 +55,15 @@
 %end
 
 %ctor {
-    @try {
-        if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_URLScheme")) {
-            DLog(@"module URLScheme: init");
-            %init;
-            DLog(@"module URLScheme: done");
-        }
-    } @catch(NSException *e) {}
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        @try {
+            if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_URLScheme")) {
+                DLog(@"module URLScheme: init");
+                %init;
+                DLog(@"module URLScheme: done");
+            }
+        } @catch(NSException *e) {}
+    });
 }
 
 void andromeda_hook_URLScheme(void) {}

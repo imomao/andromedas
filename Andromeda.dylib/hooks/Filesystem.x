@@ -1050,11 +1050,13 @@ void andromeda_hook_Filesystem(void) {
 %end
 
 %ctor {
-    @try {
-        if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_Filesystem")) {
-            DLog(@"module Filesystem: init");
-            %init;
-            DLog(@"module Filesystem: done");
-        }
-    } @catch(NSException *e) {}
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        @try {
+            if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_Filesystem")) {
+                DLog(@"module Filesystem: init");
+                %init;
+                DLog(@"module Filesystem: done");
+            }
+        } @catch(NSException *e) {}
+    });
 }

@@ -50,13 +50,15 @@
 %end
 
 %ctor {
-    @try {
-        if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_AppAttest")) {
-            DLog(@"module AppAttest: init");
-            %init;
-            DLog(@"module AppAttest: done");
-        }
-    } @catch(NSException *e) {}
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        @try {
+            if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_AppAttest")) {
+                DLog(@"module AppAttest: init");
+                %init;
+                DLog(@"module AppAttest: done");
+            }
+        } @catch(NSException *e) {}
+    });
 }
 
 static void* (*orig_SecTaskCopyValueForEntitlement)(void*, void*, void*, void*) = NULL;
