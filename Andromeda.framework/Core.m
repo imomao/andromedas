@@ -151,8 +151,6 @@ static inline BOOL andromeda_hasJailbreakLead(NSString* path) {
 }
 
 - (void)loadPreferences {
-    NSDictionary* loaded = nil;
-
     // The settings file is the single source of truth. On rootless the shared
     // tweak prefs live under /var/jb, which the app sandbox can read.
     // Do not use CFPreferences here: inside an app sandbox it points at the
