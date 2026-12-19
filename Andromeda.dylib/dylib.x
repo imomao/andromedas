@@ -49,8 +49,10 @@ static void andromeda_prefs_changed(CFNotificationCenterRef center, void* observ
     @try { [_andromeda loadPreferences]; } @catch(NSException *e) {}
 }
 
-%ctor {
+__attribute__((constructor)) static void andromeda_main_ctor(void) {
+    NSLog(@"[Andromeda] ctor enter pid=%d", getpid());
     @try {
+        NSLog(@"[Andromeda] main bundle=%@", [[NSBundle mainBundle] bundleIdentifier]);
         CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), NULL,
             andromeda_prefs_changed, CFSTR("com.andromeda.bypass/settingsChanged"), NULL,
             CFNotificationSuspensionBehaviorDeliverImmediately);

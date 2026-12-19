@@ -197,7 +197,9 @@
 %ctor {
     @try {
         if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_DeviceCheck")) {
+            DLog(@"module DeviceCheck: init");
             %init;
+            DLog(@"module DeviceCheck: done");
         }
     } @catch(NSException *e) {}
 }

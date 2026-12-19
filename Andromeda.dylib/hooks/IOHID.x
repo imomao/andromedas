@@ -18,7 +18,9 @@
 %ctor {
     @try {
         if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_IOHID")) {
+            DLog(@"module IOHID: init");
             %init;
+            DLog(@"module IOHID: done");
         }
     } @catch(NSException *e) {}
 }

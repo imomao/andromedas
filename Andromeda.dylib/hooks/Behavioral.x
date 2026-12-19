@@ -121,7 +121,9 @@
 %ctor {
     @try {
         if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_Behavioral")) {
+            DLog(@"module Behavioral: init");
             %init;
+            DLog(@"module Behavioral: done");
         }
     } @catch(NSException *e) {}
 }

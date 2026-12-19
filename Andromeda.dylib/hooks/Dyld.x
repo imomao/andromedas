@@ -168,8 +168,10 @@ static intptr_t hooked__dyld_get_image_vmaddr_slide(uint32_t index) {
 
 %ctor {
     @try {
-        if(andromeda_isProtectedProcess()) {
+        if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_Dyld")) {
+            DLog(@"module Dyld: init");
             %init;
+            DLog(@"module Dyld: done");
         }
     } @catch(NSException *e) {}
 }

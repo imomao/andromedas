@@ -57,7 +57,9 @@
 %ctor {
     @try {
         if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_URLScheme")) {
+            DLog(@"module URLScheme: init");
             %init;
+            DLog(@"module URLScheme: done");
         }
     } @catch(NSException *e) {}
 }

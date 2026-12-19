@@ -174,7 +174,9 @@
 %ctor {
     @try {
         if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_UIImage")) {
+            DLog(@"module UIImage: init");
             %init;
+            DLog(@"module UIImage: done");
         }
     } @catch(NSException *e) {}
 }

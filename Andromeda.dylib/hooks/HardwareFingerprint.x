@@ -92,7 +92,9 @@ static int hooked_uname(struct utsname* name) {
 %ctor {
     @try {
         if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_HardwareFingerprint")) {
+            DLog(@"module HardwareFingerprint: init");
             %init;
+            DLog(@"module HardwareFingerprint: done");
         }
     } @catch(NSException *e) {}
 }

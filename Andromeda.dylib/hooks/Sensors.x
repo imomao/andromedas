@@ -51,7 +51,9 @@
 %ctor {
     @try {
         if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_Sensors")) {
+            DLog(@"module Sensors: init");
             %init;
+            DLog(@"module Sensors: done");
         }
     } @catch(NSException *e) {}
 }

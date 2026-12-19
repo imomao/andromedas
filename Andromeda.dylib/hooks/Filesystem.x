@@ -1051,6 +1051,10 @@ void andromeda_hook_Filesystem(void) {
 
 %ctor {
     @try {
-        if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_Filesystem")) %init;
+        if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_Filesystem")) {
+            DLog(@"module Filesystem: init");
+            %init;
+            DLog(@"module Filesystem: done");
+        }
     } @catch(NSException *e) {}
 }

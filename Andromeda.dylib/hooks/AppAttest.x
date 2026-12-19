@@ -52,7 +52,9 @@
 %ctor {
     @try {
         if(andromeda_shouldInitHooks() && andromeda_prefEnabled(@"Hook_AppAttest")) {
+            DLog(@"module AppAttest: init");
             %init;
+            DLog(@"module AppAttest: done");
         }
     } @catch(NSException *e) {}
 }
