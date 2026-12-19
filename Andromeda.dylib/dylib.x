@@ -6,7 +6,7 @@
 #import "hooks/hooks.h"
 #import <Andromeda.h>
 
-#define ANDROMEDA_MARK_DIR @"/var/mobile/Library/Caches/com.andromeda.bypass"
+#define ANDROMEDA_MARK_DIR @"/var/jb/var/mobile/Library/Caches/com.andromeda.bypass"
 
 static BOOL andromeda_hookEnabled(NSString* key) {
     NSNumber* val = andromeda_prefs()[key];

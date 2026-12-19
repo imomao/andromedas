@@ -153,19 +153,12 @@ static inline BOOL andromeda_hasJailbreakLead(NSString* path) {
 - (void)loadPreferences {
     NSDictionary* loaded = nil;
 
-    // The settings file is the single source of truth. Inside an app sandbox
-    // CFPreferences points at the app container, not the shared file.
+    // The settings file is the single source of truth. On rootless the shared
+    // tweak prefs live under /var/jb, which the app sandbox can read.
+    // Do not use CFPreferences here: inside an app sandbox it points at the
+    // app container, not the shared file.
     NSDictionary* filePrefs = [NSDictionary dictionaryWithContentsOfFile:@ANDROMEDA_PREFS];
     if(filePrefs.count) loaded = filePrefs;
-
-    if(!loaded.count) {
-        CFDictionaryRef d = CFPreferencesCopyMultiple(NULL, CFSTR("com.andromeda.bypass"),
-                                                      kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
-        if(d) {
-            NSDictionary* cfPrefs = (__bridge_transfer NSDictionary*)d;
-            if(cfPrefs.count) loaded = cfPrefs;
-        }
-    }
 
     if(loaded.count) {
         _prefs = loaded;

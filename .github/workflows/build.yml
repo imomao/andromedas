@@ -56,8 +56,8 @@ jobs:
           #!/bin/sh
           set -e
           echo "[Andromeda] Post-installation setup..."
-          mkdir -p /var/mobile/Library/Caches/com.andromeda.bypass
-          mkdir -p /var/mobile/Library/Preferences
+          mkdir -p /var/jb/var/mobile/Library/Caches/com.andromeda.bypass
+          mkdir -p /var/jb/var/mobile/Library/Preferences
           if [ -f /usr/bin/sbreload ]; then
               echo "[Andromeda] Refreshing SpringBoard..."
               /usr/bin/sbreload
@@ -69,7 +69,7 @@ jobs:
           #!/bin/sh
           set -e
           echo "[Andromeda] Cleaning up..."
-          rm -rf /var/mobile/Library/Caches/com.andromeda.bypass
+          rm -rf /var/jb/var/mobile/Library/Caches/com.andromeda.bypass
           exit 0
           EOF
           

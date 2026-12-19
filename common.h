@@ -3,8 +3,8 @@
 
 #define BUNDLE_ID           "com.andromeda.bypass"
 #define MACH_SERVICE_NAME   BUNDLE_ID ".service"
-#define ANDROMEDA_PREFS     "/var/mobile/Library/Preferences/" BUNDLE_ID ".plist"
-#define ANDROMEDA_CACHE     "/var/mobile/Library/Caches/" BUNDLE_ID
+#define ANDROMEDA_PREFS     "/var/jb/var/mobile/Library/Preferences/" BUNDLE_ID ".plist"
+#define ANDROMEDA_CACHE     "/var/jb/var/mobile/Library/Caches/" BUNDLE_ID
 
 #define DLog(...) NSLog(@"[Andromeda] " __VA_ARGS__)
 
