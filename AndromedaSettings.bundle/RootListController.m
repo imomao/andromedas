@@ -153,6 +153,9 @@ static NSMutableDictionary* AndromedaLoadPrefs(void) {
 
 static void AndromedaSavePrefs(NSMutableDictionary* prefs) {
     [prefs writeToFile:@ANDROMEDA_PREFS atomically:YES];
+    CFPreferencesSetMultiple((__bridge CFDictionaryRef)prefs, NULL,
+        CFSTR(BUNDLE_ID), kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
+    CFPreferencesAppSynchronize(CFSTR(BUNDLE_ID));
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
         CFSTR("com.andromeda.bypass/settingsChanged"), NULL, NULL, YES);
 }

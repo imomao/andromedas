@@ -157,11 +157,22 @@ static inline BOOL andromeda_hasJailbreakLead(NSString* path) {
     // tweak prefs live under /var/jb, which the app sandbox can read.
     // Do not use CFPreferences here: inside an app sandbox it points at the
     // app container, not the shared file.
+    NSMutableDictionary* merged = [NSMutableDictionary dictionary];
     NSDictionary* filePrefs = [NSDictionary dictionaryWithContentsOfFile:@ANDROMEDA_PREFS];
-    if(filePrefs.count) loaded = filePrefs;
+    if(filePrefs.count) [merged addEntriesFromDictionary:filePrefs];
 
-    if(loaded.count) {
-        _prefs = loaded;
+    // The settings app writes through cfprefsd too. Take those values when
+    // they exist, so the per-app switches always reach the tweak.
+    CFDictionaryRef shared = CFPreferencesCopyMultiple(NULL, CFSTR(BUNDLE_ID),
+                                                      kCFPreferencesCurrentUser,
+                                                      kCFPreferencesAnyHost);
+    if(shared) {
+        [merged addEntriesFromDictionary:(__bridge NSDictionary*)shared];
+        CFRelease(shared);
+    }
+
+    if(merged.count) {
+        _prefs = merged;
         return;
     }
 

@@ -165,25 +165,12 @@ static Class hooked_objc_getClass(const char* name) {
 void andromeda_hook_FridaBypass(void) {
     NSLog(@"[Andromeda] FridaBypass: Installing Frida/Substrate detection bypass...");
 
-    // Environment variable hooks
-    MSHookFunction((void*)getenv, (void*)hooked_getenv, (void**)&orig_getenv);
+    // getenv is hooked by EnvVars.x, dlopen/dlsym/dladdr by Dyld.x.
+    // Hook the same function only once to keep the app stable.
     MSHookFunction((void*)setenv, (void*)hooked_setenv, (void**)&orig_setenv);
     MSHookFunction((void*)unsetenv, (void*)hooked_unsetenv, (void**)&orig_unsetenv);
-    NSLog(@"[Andromeda] FridaBypass: getenv/setenv/unsetenv hooked");
-
-    // Dynamic linker hooks
-    MSHookFunction((void*)dlopen, (void*)hooked_dlopen, (void**)&orig_dlopen);
-    MSHookFunction((void*)dlsym, (void*)hooked_dlsym, (void**)&orig_dlsym);
-    MSHookFunction((void*)dladdr, (void*)hooked_dladdr, (void**)&orig_dladdr);
     MSHookFunction((void*)dlerror, (void*)hooked_dlerror, (void**)&orig_dlerror);
-    NSLog(@"[Andromeda] FridaBypass: dlopen/dlsym/dladdr/dlerror hooked");
-
-    // objc_getClass hook to hide bypass tweaks
-    orig_objc_getClass = (Class(*)(const char*))dlsym(RTLD_DEFAULT, "objc_getClass");
-    if(orig_objc_getClass) {
-        MSHookFunction((void*)orig_objc_getClass, (void*)hooked_objc_getClass, (void**)&orig_objc_getClass);
-        NSLog(@"[Andromeda] FridaBypass: objc_getClass hooked");
-    }
+    NSLog(@"[Andromeda] FridaBypass: setenv/unsetenv/dlerror hooked");
 
     NSLog(@"[Andromeda] FridaBypass: Installation complete");
 }

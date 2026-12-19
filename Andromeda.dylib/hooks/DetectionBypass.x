@@ -467,23 +467,7 @@ void andromeda_hook_DetectionBypass(void) {
     // Vector 3: canOpenURL (ObjC)
     installUIApplicationHooks();
 
-    // Vector 4: fork/vfork (C)
-    MSHookFunction((void*)fork, (void*)hooked_fork, (void**)&orig_fork);
-    MSHookFunction((void*)vfork, (void*)hooked_vfork, (void**)&orig_vfork);
-    NSLog(@"[Andromeda] Vector 4 (fork) hooked");
-
-    // Vector 5: sysctl (C)
-    MSHookFunction((void*)sysctl, (void*)hooked_sysctl, (void**)&orig_sysctl);
-    NSLog(@"[Andromeda] Vector 5 (sysctl) hooked");
-
-    // Vector 6: dlopen/dlsym (C)
-    MSHookFunction((void*)dlopen, (void*)hooked_dlopen, (void**)&orig_dlopen);
-    MSHookFunction((void*)dlsym, (void*)hooked_dlsym, (void**)&orig_dlsym);
-    NSLog(@"[Andromeda] Vector 6 (dlopen/dlsym) hooked");
-
-    // Vector 7: getenv (C) — Frida/Substrate detection
-    MSHookFunction((void*)getenv, (void*)hooked_getenv, (void**)&orig_getenv);
-    NSLog(@"[Andromeda] Vector 7 (getenv) hooked");
-
-    NSLog(@"[Andromeda] DetectionBypass: All 7 vectors hooked successfully");
+    // C-level vectors are hooked once by Dyld.x, AntiDebug.x, EnvVars.x and
+    // ProcessHiding.x. Hooking the same function again here can crash the app.
+    NSLog(@"[Andromeda] DetectionBypass: ObjC vectors installed");
 }

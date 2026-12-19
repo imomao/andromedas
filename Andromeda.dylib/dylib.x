@@ -82,10 +82,20 @@ __attribute__((constructor)) static void andromeda_main_ctor(void) {
         BOOL isProtected = isDating || isSocial;
 
         NSString* appKey = [@"App_" stringByAppendingString:bundleIdentifier];
-        NSNumber* appOverride = andromeda_prefs()[appKey];
-        if(appOverride && [appOverride isKindOfClass:[NSNumber class]]) {
+        id appOverride = andromeda_prefs()[appKey];
+        BOOL hasAppOverride = (appOverride != nil);
+        if(hasAppOverride) {
+            // The per-app switch wins over everything except the master switches.
             isProtected = [appOverride boolValue];
+            if(!isProtected) {
+                andromeda_mark(bundleIdentifier, @"skip:app-disabled");
+                return;
+            }
         }
+
+        DLog(@"prefs count=%lu app=%@ applyAll=%@ debug=%@",
+             (unsigned long)andromeda_prefs().count, appOverride ?: @"nil",
+             applyToAll ? @"YES" : @"NO", debugMode ? @"YES" : @"NO");
 
         if(!isProtected && !debugMode && !applyToAll) {
             andromeda_mark(bundleIdentifier, @"skip:not-in-app-list");
@@ -119,49 +129,55 @@ __attribute__((constructor)) static void andromeda_main_ctor(void) {
 
         andromeda_mark(bundleIdentifier, @"install:begin");
 
-        @try {
-            [[DeviceFingerprintSpoofer sharedInstance] reloadFromPreferences:andromeda_prefs()];
-        } @catch(NSException *e) {}
+        // Do not hook while dyld is still running app initializers. Hooking
+        // dlopen/dlsym/objc_getClass/UIKit at that point crashes some apps.
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            @try {
+                DLog(@"install:start");
+                [[DeviceFingerprintSpoofer sharedInstance] reloadFromPreferences:andromeda_prefs()];
 
-        andromeda_runHook(@"Hook_DetectionBypass", ^{ andromeda_hook_DetectionBypass(); }, @"DetectionBypass");
-        andromeda_runHook(@"Hook_Filesystem", ^{ andromeda_hook_Filesystem(); }, @"Filesystem");
-        andromeda_runHook(@"Hook_Dyld", ^{ andromeda_hook_Dyld(); }, @"Dyld");
-        andromeda_runHook(@"Hook_AntiDebug", ^{ andromeda_hook_AntiDebug(); }, @"AntiDebug");
-        andromeda_runHook(@"Hook_DeviceCheck", ^{ andromeda_hook_DeviceCheck(); }, @"DeviceCheck");
-        andromeda_runHook(@"Hook_Sandbox", ^{ andromeda_hook_Sandbox(); }, @"Sandbox");
-        andromeda_runHook(@"Hook_SymLookup", ^{ andromeda_hook_SymLookup(); }, @"SymLookup");
-        andromeda_runHook(@"Hook_EnvVars", ^{ andromeda_hook_EnvVars(); }, @"EnvVars");
-        andromeda_runHook(@"Hook_MachBootstrap", ^{ andromeda_hook_MachBootstrap(); }, @"MachBootstrap");
-        andromeda_runHook(@"Hook_ObjCRuntime", ^{ andromeda_hook_ObjCRuntime(); }, @"ObjCRuntime");
-        andromeda_runHook(@"Hook_Syscall", ^{ andromeda_hook_Syscall(); }, @"Syscall");
-        andromeda_runHook(@"Hook_Behavioral", ^{ andromeda_hook_Behavioral(); }, @"Behavioral");
-        andromeda_runHook(@"Hook_UIImage", ^{ andromeda_hook_UIImage(); }, @"UIImage");
-        andromeda_runHook(@"Hook_HardwareFingerprint", ^{ andromeda_hook_HardwareFingerprint(); }, @"HardwareFingerprint");
-        andromeda_runHook(@"Hook_IOKit", ^{ andromeda_hook_IOKit(); }, @"IOKit");
-        andromeda_runHook(@"Hook_MobileGestalt", ^{ andromeda_hook_MobileGestalt(); }, @"MobileGestalt");
-        andromeda_runHook(@"Hook_NetworkInterface", ^{ andromeda_hook_NetworkInterface(); }, @"NetworkInterface");
-        andromeda_runHook(@"Hook_Sensors", ^{ andromeda_hook_Sensors(); }, @"Sensors");
-        andromeda_runHook(@"Hook_ProcFiles", ^{ andromeda_hook_ProcFiles(); }, @"ProcFiles");
-        andromeda_runHook(@"Hook_IOHID", ^{ andromeda_hook_IOHID(); }, @"IOHID");
+                andromeda_runHook(@"Hook_DetectionBypass", ^{ andromeda_hook_DetectionBypass(); }, @"DetectionBypass");
+                andromeda_runHook(@"Hook_Filesystem", ^{ andromeda_hook_Filesystem(); }, @"Filesystem");
+                andromeda_runHook(@"Hook_Dyld", ^{ andromeda_hook_Dyld(); }, @"Dyld");
+                andromeda_runHook(@"Hook_AntiDebug", ^{ andromeda_hook_AntiDebug(); }, @"AntiDebug");
+                andromeda_runHook(@"Hook_DeviceCheck", ^{ andromeda_hook_DeviceCheck(); }, @"DeviceCheck");
+                andromeda_runHook(@"Hook_Sandbox", ^{ andromeda_hook_Sandbox(); }, @"Sandbox");
+                andromeda_runHook(@"Hook_EnvVars", ^{ andromeda_hook_EnvVars(); }, @"EnvVars");
+                andromeda_runHook(@"Hook_MachBootstrap", ^{ andromeda_hook_MachBootstrap(); }, @"MachBootstrap");
+                andromeda_runHook(@"Hook_ObjCRuntime", ^{ andromeda_hook_ObjCRuntime(); }, @"ObjCRuntime");
+                andromeda_runHook(@"Hook_Syscall", ^{ andromeda_hook_Syscall(); }, @"Syscall");
+                andromeda_runHook(@"Hook_Behavioral", ^{ andromeda_hook_Behavioral(); }, @"Behavioral");
+                andromeda_runHook(@"Hook_UIImage", ^{ andromeda_hook_UIImage(); }, @"UIImage");
+                andromeda_runHook(@"Hook_HardwareFingerprint", ^{ andromeda_hook_HardwareFingerprint(); }, @"HardwareFingerprint");
+                andromeda_runHook(@"Hook_IOKit", ^{ andromeda_hook_IOKit(); }, @"IOKit");
+                andromeda_runHook(@"Hook_MobileGestalt", ^{ andromeda_hook_MobileGestalt(); }, @"MobileGestalt");
+                andromeda_runHook(@"Hook_NetworkInterface", ^{ andromeda_hook_NetworkInterface(); }, @"NetworkInterface");
+                andromeda_runHook(@"Hook_Sensors", ^{ andromeda_hook_Sensors(); }, @"Sensors");
+                andromeda_runHook(@"Hook_ProcFiles", ^{ andromeda_hook_ProcFiles(); }, @"ProcFiles");
+                andromeda_runHook(@"Hook_IOHID", ^{ andromeda_hook_IOHID(); }, @"IOHID");
 
-        andromeda_runHook(@"Hook_ProcessHiding", ^{ andromeda_hook_ProcessHiding(); }, @"ProcessHiding");
-        andromeda_runHook(@"Hook_FridaBypass", ^{ andromeda_hook_FridaBypass(); }, @"FridaBypass");
-        andromeda_runHook(@"Hook_DynamicHooker", ^{ andromeda_hook_DynamicHooker(); }, @"DynamicHooker");
-        andromeda_runHook(@"Hook_AppAttest", ^{ andromeda_hook_AppAttestBypass_install(); }, @"AppAttestBypass");
-        andromeda_runHook(@"Hook_URLScheme", ^{ andromeda_hook_URLSchemeBypass_install(); }, @"URLSchemeBypass");
+                andromeda_runHook(@"Hook_ProcessHiding", ^{ andromeda_hook_ProcessHiding(); }, @"ProcessHiding");
+                andromeda_runHook(@"Hook_FridaBypass", ^{ andromeda_hook_FridaBypass(); }, @"FridaBypass");
+                andromeda_runHook(@"Hook_DynamicHooker", ^{ andromeda_hook_DynamicHooker(); }, @"DynamicHooker");
+                andromeda_runHook(@"Hook_AppAttest", ^{ andromeda_hook_AppAttestBypass_install(); }, @"AppAttestBypass");
+                andromeda_runHook(@"Hook_URLScheme", ^{ andromeda_hook_URLSchemeBypass_install(); }, @"URLSchemeBypass");
 
-        if(isDating && andromeda_hookEnabled(@"Hook_DatingApps")) {
-            @try { andromeda_hook_DatingApps(); } @catch(NSException *e) {}
-        }
-        if(isSocial && andromeda_hookEnabled(@"Hook_SocialApps")) {
-            @try { andromeda_hook_SocialApps(); } @catch(NSException *e) {}
-        }
+                if(isDating && andromeda_hookEnabled(@"Hook_DatingApps")) {
+                    @try { andromeda_hook_DatingApps(); } @catch(NSException *e) {}
+                }
+                if(isSocial && andromeda_hookEnabled(@"Hook_SocialApps")) {
+                    @try { andromeda_hook_SocialApps(); } @catch(NSException *e) {}
+                }
 
-        if([andromeda_prefs()[@"Adaptive_Mode"] boolValue]) {
-            andromeda_runHook(@"Adaptive_Mode", ^{ andromeda_hook_Adaptive(); }, @"Adaptive");
-        }
+                if([andromeda_prefs()[@"Adaptive_Mode"] boolValue]) {
+                    andromeda_runHook(@"Adaptive_Mode", ^{ andromeda_hook_Adaptive(); }, @"Adaptive");
+                }
 
-        andromeda_mark(bundleIdentifier, @"install:done");
+                andromeda_mark(bundleIdentifier, @"install:done");
+            } @catch(NSException *e) {
+                andromeda_mark(bundleIdentifier, @"install:exception");
+            }
+        });
     } @catch(NSException *e) {
         andromeda_mark([[NSBundle mainBundle] bundleIdentifier], @"ctor:exception");
     }

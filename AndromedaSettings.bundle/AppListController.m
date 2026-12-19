@@ -36,12 +36,20 @@ static NSSet* InstalledBundleIds(void) {
 
 static NSMutableDictionary* LoadPrefs(void) {
     NSMutableDictionary* prefs = [NSMutableDictionary dictionaryWithContentsOfFile:@ANDROMEDA_PREFS];
+    if (!prefs) {
+        CFDictionaryRef d = CFPreferencesCopyMultiple(NULL, CFSTR(BUNDLE_ID),
+                                                      kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
+        if (d) prefs = [(__bridge_transfer NSDictionary*)d mutableCopy];
+    }
     if (!prefs) prefs = [NSMutableDictionary dictionary];
     return prefs;
 }
 
 static void SavePrefs(NSMutableDictionary* prefs) {
     [prefs writeToFile:@ANDROMEDA_PREFS atomically:YES];
+    CFPreferencesSetMultiple((__bridge CFDictionaryRef)prefs, NULL,
+        CFSTR(BUNDLE_ID), kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
+    CFPreferencesAppSynchronize(CFSTR(BUNDLE_ID));
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFSTR("com.andromeda.bypass/settingsChanged"), NULL, NULL, YES);
 }
 
