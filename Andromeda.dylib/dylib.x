@@ -129,10 +129,9 @@ __attribute__((constructor)) static void andromeda_main_ctor(void) {
 
         andromeda_mark(bundleIdentifier, @"install:begin");
 
-        // Do not hook while dyld is still running app initializers. Hooking
-        // dlopen/dlsym/objc_getClass/UIKit at that point crashes some apps.
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            @try {
+        // Install the C hooks now so the app sees the tweak hidden from the
+        // start. The class scans and the ObjC modules stay deferred.
+        @try {
                 DLog(@"install:start");
                 [[DeviceFingerprintSpoofer sharedInstance] reloadFromPreferences:andromeda_prefs()];
 
@@ -174,10 +173,9 @@ __attribute__((constructor)) static void andromeda_main_ctor(void) {
                 }
 
                 andromeda_mark(bundleIdentifier, @"install:done");
-            } @catch(NSException *e) {
+        } @catch(NSException *e) {
                 andromeda_mark(bundleIdentifier, @"install:exception");
-            }
-        });
+        }
     } @catch(NSException *e) {
         andromeda_mark([[NSBundle mainBundle] bundleIdentifier], @"ctor:exception");
     }
