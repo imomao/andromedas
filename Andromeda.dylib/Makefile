@@ -8,9 +8,9 @@ TARGET = iphone:clang:latest:15.0
 
 TWEAK_NAME = Andromeda
 
-Andromeda_FILES = dylib.x $(wildcard hooks/*.x) ../Andromeda.framework/Core.m ../Andromeda.framework/DetectionSignatures.m ../Andromeda.framework/DeviceFingerprintSpoofer.m ../Andromeda.framework/AdaptiveScanner.m
+Andromeda_FILES = dylib.x $(wildcard hooks/*.x) policy/path_norm.c policy/crash_guard.c ../Andromeda.framework/Core.m ../Andromeda.framework/DetectionSignatures.m ../Andromeda.framework/DeviceFingerprintSpoofer.m ../Andromeda.framework/AdaptiveScanner.m
 Andromeda_FRAMEWORKS = Foundation UIKit Security IOKit CoreTelephony SystemConfiguration CoreMotion CoreLocation
-Andromeda_CFLAGS = -fobjc-arc -I.. -I../Andromeda.framework/Headers -Wno-unguarded-availability -Wno-deprecated-declarations
+Andromeda_CFLAGS = -fobjc-arc -I.. -I../Andromeda.framework/Headers -Ipolicy -Wno-unguarded-availability -Wno-deprecated-declarations
 Andromeda_GO_EASY_ON_ME = 1
 Andromeda_LDFLAGS = -rpath /Library/Frameworks -rpath /var/jb/Library/Frameworks -rpath /usr/lib -rpath /var/jb/usr/lib
 

@@ -47,7 +47,12 @@ mkdir -p "$DATA_DIR/Library/Frameworks"
 mkdir -p "$DATA_DIR/Library/MobileSubstrate/DynamicLibraries"
 mkdir -p "$DATA_DIR/Library/PreferenceBundles"
 mkdir -p "$DATA_DIR/Library/PreferenceLoader/Preferences"
+mkdir -p "$DATA_DIR/Library/Andromeda"
 mkdir -p "$CONTROL_DIR"
+
+if [ -f layout/Library/Andromeda/NOTICE ]; then
+    cp layout/Library/Andromeda/NOTICE "$DATA_DIR/Library/Andromeda/NOTICE"
+fi
 
 if [ -d "Andromeda.framework/obj" ]; then
     cp -r Andromeda.framework/obj/Andromeda.framework "$DATA_DIR/Library/Frameworks/" 2>/dev/null || true

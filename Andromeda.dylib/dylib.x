@@ -5,6 +5,8 @@
 #import "../common.h"
 #import "hooks/hooks.h"
 #import <Andromeda.h>
+#import "policy/crash_guard.h"
+#include <time.h>
 
 #define ANDROMEDA_MARK_DIR @"/var/jb/var/mobile/Library/Caches/com.andromeda.bypass"
 
@@ -43,6 +45,14 @@ static void andromeda_mark(NSString* bundleId, NSString* decision) {
     } @catch(NSException *e) {}
 }
 
+static void andromeda_clear_crash_guard(void) {
+    const char* home = getenv("HOME");
+    if(!home || home[0] != '/') home = [NSHomeDirectory() fileSystemRepresentation];
+    if(!home || home[0] != '/') return;
+    char path[1024];
+    if(core_guard_build_path(home, path, sizeof(path))) unlink(path);
+}
+
 static void andromeda_prefs_changed(CFNotificationCenterRef center, void* observer,
                                     CFNotificationName name, const void* object,
                                     CFDictionaryRef info) {
@@ -64,6 +74,7 @@ __attribute__((constructor)) static void andromeda_main_ctor(void) {
 
         NSNumber* globalEnabled = andromeda_prefs()[@"Global_Enabled"];
         if(globalEnabled && ![globalEnabled boolValue]) {
+            andromeda_clear_crash_guard();
             andromeda_mark(bundleIdentifier, @"skip:Global_Enabled");
             return;
         }
@@ -127,6 +138,27 @@ __attribute__((constructor)) static void andromeda_main_ctor(void) {
             return;
         }
 
+        NSString* guardHome = nil;
+        int64_t guardStart = 0;
+        const char* homePath = getenv("HOME");
+        if(!homePath || homePath[0] != '/') homePath = [NSHomeDirectory() fileSystemRepresentation];
+        if(homePath && homePath[0] == '/') {
+            guardHome = [NSString stringWithUTF8String:homePath];
+        }
+        if(guardHome) {
+            core_guard_state_t guardState;
+            core_guard_decision_t guardDecision = core_guard_begin_launch(guardHome.UTF8String,
+                                                                          CORE_RULE_STANDARD,
+                                                                          (int64_t)time(NULL),
+                                                                          (int32_t)getpid(),
+                                                                          &guardState);
+            if(!guardDecision.use_corenext) {
+                andromeda_mark(bundleIdentifier, @"skip:crash-guard");
+                return;
+            }
+            guardStart = guardState.start_sec;
+        }
+
         andromeda_mark(bundleIdentifier, @"install:begin");
 
         // Install the C hooks now so the app sees the tweak hidden from the
@@ -173,6 +205,16 @@ __attribute__((constructor)) static void andromeda_main_ctor(void) {
                 }
 
                 andromeda_mark(bundleIdentifier, @"install:done");
+
+                if(guardStart > 0 && guardHome) {
+                    int32_t selfPid = (int32_t)getpid();
+                    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,
+                                                 (int64_t)(CORE_GUARD_ALIVE_SECONDS + 1) * NSEC_PER_SEC),
+                                   dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+                        (void)core_guard_mark_alive_file(guardHome.UTF8String, guardStart,
+                                                         selfPid, (int64_t)time(NULL));
+                    });
+                }
         } @catch(NSException *e) {
                 andromeda_mark(bundleIdentifier, @"install:exception");
         }

@@ -1,6 +1,7 @@
 #import "Headers/AndromedaCore.h"
 #import "Headers/DetectionSignatures.h"
 #import "../common.h"
+#import "../Andromeda.dylib/policy/path_norm.h"
 #import <dlfcn.h>
 #import <sys/stat.h>
 #import <mach-o/dyld.h>
@@ -205,20 +206,35 @@ static inline BOOL andromeda_hasJailbreakLead(NSString* path) {
 - (BOOL)isPathRestricted:(NSString*)path {
     if(!path || !g_cacheReady) return NO;
 
-    if(andromeda_hasJailbreakLead(path)) {
+    const char* raw = path.UTF8String;
+    if(!raw) return NO;
+
+    if(core_path_is_restricted(raw)) return YES;
+
+    char cleaned[PATH_MAX];
+    NSString* checkPath = path;
+    if(core_path_normalize(raw, cleaned, sizeof(cleaned))) {
+        checkPath = @(cleaned);
+    }
+
+    NSString* canonical = checkPath;
+    if([canonical hasPrefix:@"/private/var/"]) {
+        canonical = [canonical substringFromIndex:8];
+    }
+
+    if(andromeda_hasJailbreakLead(checkPath) || andromeda_hasJailbreakLead(canonical)) {
         for(NSString* jbPath in g_prefixes) {
-            if([path hasPrefix:jbPath]) return YES;
-            if([path isEqualToString:jbPath]) return YES;
+            if([checkPath hasPrefix:jbPath] || [checkPath isEqualToString:jbPath]) return YES;
+            if([canonical hasPrefix:jbPath] || [canonical isEqualToString:jbPath]) return YES;
         }
     }
 
     for(NSString* containingPart in g_containing) {
-        if([path rangeOfString:containingPart options:NSCaseInsensitiveSearch].location != NSNotFound) {
-            return YES;
-        }
+        if([checkPath rangeOfString:containingPart options:NSCaseInsensitiveSearch].location != NSNotFound) return YES;
+        if([canonical rangeOfString:containingPart options:NSCaseInsensitiveSearch].location != NSNotFound) return YES;
     }
 
-    return [self isPathJailbreakRelated:path];
+    return [self isPathJailbreakRelated:checkPath] || [self isPathJailbreakRelated:canonical];
 }
 
 - (BOOL)isPathJailbreakRelated:(NSString*)path {

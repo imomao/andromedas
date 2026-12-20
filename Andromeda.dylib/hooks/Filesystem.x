@@ -52,7 +52,6 @@ static BOOL is_path_restricted(const char* path) {
 static BOOL should_block(const char* path) {
     if(!path) return NO;
     if(path[0] != '/') return NO;
-    if(strstr(path, "..") != NULL) return NO;
     return is_path_restricted(path);
 }
 

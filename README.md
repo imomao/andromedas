@@ -240,7 +240,8 @@ This software is provided for educational and research purposes only. Use at you
 - Choicy by opa334 - Tweak injection control
 - vnodebypass - Kernel-level file hiding concepts
 - DBS bypass - Runtime swizzling approach
+- Antumbra / CoreNext by Hryhorii Fedorovskyi - Path normalization and crash guard (BSD-3-Clause)
 
 ## License
 
-BSD-3-Clause
+BSD-3-Clause. See LICENSE and NOTICE for third-party notices.
