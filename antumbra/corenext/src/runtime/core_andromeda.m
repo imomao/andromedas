@@ -1069,14 +1069,14 @@ static void am_install_process_hooks(void) {
 
 static CGPoint (*g_orig_touch_loc)(id, SEL, id) = NULL;
 static CGPoint am_touch_loc(id self, SEL _cmd, id view) {
-    CGPoint p = g_orig_touch_loc ? g_orig_touch_loc(self, _cmd, view) : CGPointZero;
+    CGPoint p = g_orig_touch_loc ? g_orig_touch_loc(self, _cmd, view) : (CGPoint){0.0, 0.0};
     p.x += ((double)(arc4random_uniform(100)) - 50.0) / 10000.0;
     p.y += ((double)(arc4random_uniform(100)) - 50.0) / 10000.0;
     return p;
 }
 static CGPoint (*g_orig_touch_prev_loc)(id, SEL, id) = NULL;
 static CGPoint am_touch_prev_loc(id self, SEL _cmd, id view) {
-    CGPoint p = g_orig_touch_prev_loc ? g_orig_touch_prev_loc(self, _cmd, view) : CGPointZero;
+    CGPoint p = g_orig_touch_prev_loc ? g_orig_touch_prev_loc(self, _cmd, view) : (CGPoint){0.0, 0.0};
     p.x += ((double)(arc4random_uniform(80)) - 40.0) / 10000.0;
     p.y += ((double)(arc4random_uniform(80)) - 40.0) / 10000.0;
     return p;
@@ -1099,14 +1099,14 @@ static double am_touch_force(id self, SEL _cmd) {
 }
 static CGPoint (*g_orig_gr_loc)(id, SEL, id) = NULL;
 static CGPoint am_gr_loc(id self, SEL _cmd, id view) {
-    CGPoint p = g_orig_gr_loc ? g_orig_gr_loc(self, _cmd, view) : CGPointZero;
+    CGPoint p = g_orig_gr_loc ? g_orig_gr_loc(self, _cmd, view) : (CGPoint){0.0, 0.0};
     p.x += ((double)(arc4random_uniform(60)) - 30.0) / 10000.0;
     p.y += ((double)(arc4random_uniform(60)) - 30.0) / 10000.0;
     return p;
 }
 static CGPoint (*g_orig_gr_trans)(id, SEL, id) = NULL;
 static CGPoint am_gr_trans(id self, SEL _cmd, id view) {
-    CGPoint p = g_orig_gr_trans ? g_orig_gr_trans(self, _cmd, view) : CGPointZero;
+    CGPoint p = g_orig_gr_trans ? g_orig_gr_trans(self, _cmd, view) : (CGPoint){0.0, 0.0};
     p.x += ((double)(arc4random_uniform(40)) - 20.0) / 10000.0;
     p.y += ((double)(arc4random_uniform(40)) - 20.0) / 10000.0;
     return p;
@@ -1123,14 +1123,14 @@ static double am_gr_rotation(id self, SEL _cmd) {
 }
 static CGPoint (*g_orig_pan_velocity)(id, SEL, id) = NULL;
 static CGPoint am_pan_velocity(id self, SEL _cmd, id view) {
-    CGPoint p = g_orig_pan_velocity ? g_orig_pan_velocity(self, _cmd, view) : CGPointZero;
+    CGPoint p = g_orig_pan_velocity ? g_orig_pan_velocity(self, _cmd, view) : (CGPoint){0.0, 0.0};
     p.x += ((double)(arc4random_uniform(100)) - 50.0) / 100.0;
     p.y += ((double)(arc4random_uniform(100)) - 50.0) / 100.0;
     return p;
 }
 static CGPoint (*g_orig_swipe_loc)(id, SEL, id) = NULL;
 static CGPoint am_swipe_loc(id self, SEL _cmd, id view) {
-    CGPoint p = g_orig_swipe_loc ? g_orig_swipe_loc(self, _cmd, view) : CGPointZero;
+    CGPoint p = g_orig_swipe_loc ? g_orig_swipe_loc(self, _cmd, view) : (CGPoint){0.0, 0.0};
     p.x += ((double)(arc4random_uniform(40)) - 20.0) / 10000.0;
     p.y += ((double)(arc4random_uniform(40)) - 20.0) / 10000.0;
     return p;
