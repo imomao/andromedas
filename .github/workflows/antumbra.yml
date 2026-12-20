@@ -25,7 +25,17 @@ jobs:
         run: make -C antumbra test
 
       - name: Build CoreNext, shim, prefs and .deb
-        run: make -C antumbra deb
+        run: |
+          set +e
+          make -C antumbra deb > /tmp/antumbra-build.log 2>&1
+          rc=$?
+          cat /tmp/antumbra-build.log
+          if [ $rc -ne 0 ]; then
+            grep -E "error:|fatal error|ld: |No such file|undefined symbol|not found" /tmp/antumbra-build.log | head -30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit $rc
+          fi
 
       - name: Upload package
         uses: actions/upload-artifact@v4
