@@ -8,6 +8,8 @@
 
 Andromeda is a comprehensive jailbreak detection bypass tweak that neutralizes all known detection methods used by modern dating and social media applications. It combines techniques from Shadow, Choicy, vnodebypass, and DBS bypass into a single, unified solution.
 
+This repository also contains the merged Antumbra project under [`antumbra/`](antumbra/). The Andromeda bypasses and helper functions are ported into Antumbra’s CoreNext engine at `antumbra/corenext/src/runtime/core_andromeda.m`.
+
 ## Supported Applications
 
 ### Dating Apps (Maximum Protection)

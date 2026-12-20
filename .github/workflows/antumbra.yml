@@ -1,0 +1,34 @@
+name: Build Antumbra (Andromeda bypass layer)
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'antumbra/**'
+      - '.github/workflows/antumbra.yml'
+  pull_request:
+    paths:
+      - 'antumbra/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install packaging tools
+        run: brew install dpkg ldid
+
+      - name: Run host tests
+        run: make -C antumbra test
+
+      - name: Build CoreNext, shim, prefs and .deb
+        run: make -C antumbra deb
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Antumbra-deb
+          path: antumbra/dist/*.deb
